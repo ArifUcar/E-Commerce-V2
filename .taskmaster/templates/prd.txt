@@ -1,0 +1,100 @@
+TFUNNY - Hat E-Commerce Site PRD (Firebase Backend)
+Technical Architecture
+System Components
+
+Frontend: Angular (UI/UX, routing, state management - NgRx)
+
+Backend / Database: Firebase
+
+Authentication: Firebase Authentication (Email/Password, Google, Apple)
+
+Database: Firestore (products, users, orders)
+
+Storage: Firebase Storage (product images)
+
+Functions: Firebase Cloud Functions (order processing, payment verification)
+
+Payment Gateway: Stripe / iyzico integration via Cloud Functions
+
+Hosting: Firebase Hosting
+
+Data Models
+
+User: uid, name, email, role, addresses[], orders[]
+
+Product (Hat): id, name, description, price, stock, images[]
+
+Order: id, userId, products[], totalAmount, status
+
+Cart: userId, products[], totalAmount
+
+APIs & Integrations
+
+Firebase Firestore and Cloud Functions for all CRUD operations:
+
+products/ → List, detail, add, update, delete
+
+users/ → User info, addresses, order history
+
+cart/ → Add, update, remove products in cart
+
+orders/ → Create order, update status
+
+payment/ → Process payment via Stripe or iyzico
+
+Development Roadmap
+Phase 1 - MVP
+
+Product catalog (hat listing)
+
+Product detail page
+
+Cart management
+
+User registration/login (Firebase Auth)
+
+Order creation (dummy payment)
+
+Phase 2 - Enhancements
+
+Real payment integration (Stripe/iyzico)
+
+Order tracking (real-time updates via Firestore)
+
+Favorites list
+
+Admin panel (manage products and orders via Firebase)
+
+Phase 3 - Advanced Features
+
+Campaigns and coupon management
+
+User notifications (Firebase Cloud Messaging)
+
+Live chat support integration
+
+Logical Dependency Chain
+
+Backend foundation: Firebase Auth and Firestore data models
+
+Frontend visibility: Hat catalog and product detail pages
+
+Cart → Order → Payment
+
+Admin panel: Product and order management
+
+Additional features: Favorites, campaigns, notifications
+
+Risks and Mitigations
+
+Firebase limitations: Complex queries → Optimize Firestore structure
+
+Payment integration: Use Cloud Functions for secure payment flow
+
+Resource constraints: Single developer → Modular, feature-based development
+
+Appendix
+
+Research Notes: Fast shipping and secure payment are top priorities; benchmarks: Redbubble, Etsy
+
+Technical Requirements: Angular 18+, NgRx, Firebase Auth, Firestore, Cloud Functions, Firebase Hosting

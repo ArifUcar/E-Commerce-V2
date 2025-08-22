@@ -1,0 +1,214 @@
+<div class="product-detail-container" *ngIf="product$ | async as product; else loadingOrError">
+  <!-- Breadcrumb Navigation -->
+  <app-breadcrumb-navigation 
+    [breadcrumbs]="breadcrumbs"
+    [showHome]="true"
+    homeLabel="Ana Sayfa"
+    homePath="/"
+  ></app-breadcrumb-navigation>
+
+  <div class="product-content">
+    <!-- Product Images Section -->
+    <div class="product-images">
+      <div class="main-image-container">
+        <app-image-lazy-loading
+          [src]="getCurrentImage(product)?.url || ''"
+          [alt]="getCurrentImage(product)?.alt || product.name"
+          placeholderSrc="assets/images/placeholder.jpg"
+          backgroundColor="#f8f9fa"
+        ></app-image-lazy-loading>
+        <div class="image-overlay" *ngIf="product.isOnSale">
+          <span class="sale-badge">%{{ getDiscountPercentage(product) }} İndirim</span>
+        </div>
+      </div>
+      
+      <!-- Thumbnail Images -->
+      <div class="thumbnail-container" *ngIf="product.images && product.images.length > 1">
+        <div 
+          *ngFor="let image of product.images; let i = index"
+          class="thumbnail-item"
+          [class.active]="i === selectedImageIndex"
+          (click)="selectImage(i)"
+        >
+          <app-image-lazy-loading
+            [src]="image.thumbnailUrl || image.url"
+            [alt]="image.alt"
+            placeholderSrc="assets/images/placeholder.jpg"
+            backgroundColor="#f8f9fa"
+            class="thumbnail-image"
+          ></app-image-lazy-loading>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Information Section -->
+    <div class="product-info">
+      <h1 class="product-title">{{ product.name }}</h1>
+      
+      <!-- Rating and Reviews -->
+      <div class="product-rating">
+        <div class="stars">
+          <span 
+            *ngFor="let star of [1,2,3,4,5]" 
+            class="star"
+            [class.filled]="star <= product.rating"
+          >
+            ★
+          </span>
+        </div>
+        <span class="rating-text">{{ product.rating }}/5</span>
+        <span class="review-count">({{ product.reviewCount }} değerlendirme)</span>
+      </div>
+
+      <!-- Price Information -->
+      <div class="product-price">
+        <span class="current-price">{{ product.price | currency:'TRY':'symbol':'1.2-2' }}</span>
+        <span class="compare-price" *ngIf="product.compareAtPrice && product.compareAtPrice > product.price">
+          {{ product.compareAtPrice | currency:'TRY':'symbol':'1.2-2' }}
+        </span>
+        <span class="discount-badge" *ngIf="product.isOnSale">
+          %{{ getDiscountPercentage(product) }} İndirim
+        </span>
+      </div>
+
+      <!-- Stock Information -->
+      <div class="stock-info">
+        <span class="stock-status" [class.in-stock]="product.stock > 0" [class.out-of-stock]="product.stock === 0">
+          {{ product.stock > 0 ? 'Stokta' : 'Stokta Yok' }}
+        </span>
+        <span class="stock-count" *ngIf="product.stock > 0">
+          ({{ product.stock }} adet)
+        </span>
+      </div>
+
+      <!-- Product Description -->
+      <div class="product-description">
+        <h3>Ürün Açıklaması</h3>
+        <p>{{ product.description }}</p>
+      </div>
+
+      <!-- Product Specifications -->
+      <div class="product-specifications" *ngIf="product.specifications && product.specifications.length > 0">
+        <h3>Teknik Özellikler</h3>
+        <div class="specs-list">
+          <div class="spec-item" *ngFor="let spec of product.specifications">
+            <span class="spec-name">{{ spec.name }}:</span>
+            <span class="spec-value">{{ spec.value }}{{ spec.unit ? ' ' + spec.unit : '' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add to Cart Section -->
+      <div class="add-to-cart-section">
+        <div class="quantity-selector">
+          <label for="quantity">Adet:</label>
+          <div class="quantity-controls">
+            <button 
+              class="quantity-btn" 
+              (click)="changeQuantity(-1)"
+              [disabled]="selectedQuantity <= 1"
+            >
+              -
+            </button>
+            <input 
+              type="number" 
+              id="quantity"
+              [(ngModel)]="selectedQuantity" 
+              min="1" 
+              max="99"
+              class="quantity-input"
+            />
+            <button 
+              class="quantity-btn" 
+              (click)="changeQuantity(1)"
+              [disabled]="selectedQuantity >= 99"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <button 
+          class="add-to-cart-btn"
+          (click)="addToCart()"
+          [disabled]="product.stock === 0 || isAddingToCart"
+          [class.loading]="isAddingToCart"
+        >
+          <span *ngIf="!isAddingToCart">
+            <i class="fas fa-shopping-cart"></i>
+            Sepete Ekle
+          </span>
+          <span *ngIf="isAddingToCart">
+            <i class="fas fa-spinner fa-spin"></i>
+            Ekleniyor...
+          </span>
+        </button>
+      </div>
+
+      <!-- Product Meta Information -->
+      <div class="product-meta">
+        <div class="meta-item">
+          <span class="meta-label">SKU:</span>
+          <span class="meta-value">{{ product.sku }}</span>
+        </div>
+        <div class="meta-item" *ngIf="product.brand">
+          <span class="meta-label">Marka:</span>
+          <span class="meta-value">{{ product.brand }}</span>
+        </div>
+        <div class="meta-item" *ngIf="product.weight">
+          <span class="meta-label">Ağırlık:</span>
+          <span class="meta-value">{{ product.weight }}g</span>
+        </div>
+        <div class="meta-item" *ngIf="product.dimensions">
+          <span class="meta-label">Boyutlar:</span>
+          <span class="meta-value">
+            {{ product.dimensions.length }}x{{ product.dimensions.width }}x{{ product.dimensions.height }} {{ product.dimensions.unit }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Reviews Section -->
+  <div class="product-reviews" *ngIf="product.reviewCount > 0">
+    <h3>Müşteri Değerlendirmeleri</h3>
+    <div class="reviews-summary">
+      <div class="overall-rating">
+        <span class="rating-number">{{ product.rating }}</span>
+        <div class="stars">
+          <span 
+            *ngFor="let star of [1,2,3,4,5]" 
+            class="star"
+            [class.filled]="star <= product.rating"
+          >
+            ★
+          </span>
+        </div>
+        <span class="total-reviews">{{ product.reviewCount }} değerlendirme</span>
+      </div>
+    </div>
+    <!-- Reviews list will be implemented later -->
+  </div>
+</div>
+
+<!-- Loading State -->
+<ng-template #loadingOrError>
+  <div class="loading-container" *ngIf="loading$ | async; else errorState">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Ürün yükleniyor...</p>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Error State -->
+<ng-template #errorState>
+  <div class="error-container" *ngIf="error$ | async as error">
+    <div class="error-message">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h3>Hata Oluştu</h3>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="goBack()">Tekrar Dene</button>
+    </div>
+  </div>
+</ng-template>

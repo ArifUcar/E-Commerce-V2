@@ -1,0 +1,185 @@
+<div class="home-container">
+  <!-- Compact Hero Section -->
+  <div class="hero-section">
+    <div class="hero-background">
+      <div class="hero-pattern"></div>
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-logo">
+        <div class="hat-icon">🧢</div>
+        <h1 class="hero-title">TFunny Hat Store</h1>
+        <p class="hero-subtitle">Türkiye'nin en trend şapka koleksiyonu</p>
+      </div>
+      
+      <!-- Authentication Status -->
+      <div class="auth-status" *ngIf="(vm$ | async)?.isAuthenticated">
+        <div class="welcome-badge">
+          <span class="welcome-icon">👋</span>
+          <span class="welcome-text">Hoş geldiniz, {{ (vm$ | async)?.currentUser?.displayName || 'Kullanıcı' }}!</span>
+        </div>
+      </div>
+      
+      <div class="hero-actions">
+        <button routerLink="/products" class="btn btn-primary btn-hero">
+          <span class="btn-icon">🛍️</span>
+          Koleksiyonu Keşfet
+        </button>
+        <button routerLink="/auth" class="btn btn-secondary btn-hero" *ngIf="!((vm$ | async)?.isAuthenticated)">
+          <span class="btn-icon">🔐</span>
+          Giriş Yap
+        </button>
+        <button routerLink="/admin" class="btn btn-admin btn-hero" *ngIf="(vm$ | async)?.currentUser?.role === 'admin'">
+          <span class="btn-icon">⚙️</span>
+          Admin Panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Category Navigation -->
+  <div class="quick-categories">
+    <div class="container">
+      <div class="category-pills">
+        <div class="category-pill active" routerLink="/products">
+          <span class="pill-icon">🧢</span>
+          Tüm Şapkalar
+        </div>
+        <div class="category-pill" routerLink="/products">
+          <span class="pill-icon">⚾</span>
+          Baseball Şapka
+        </div>
+        <div class="category-pill" routerLink="/products">
+          <span class="pill-icon">🎵</span>
+          Hip Hop
+        </div>
+        <div class="category-pill" routerLink="/products">
+          <span class="pill-icon">🕰️</span>
+          Retro
+        </div>
+        <div class="category-pill" routerLink="/products">
+          <span class="pill-icon">👑</span>
+          Yüksek Profil
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Products Section - Moved to top -->
+  <div class="featured-section" *ngIf="!(vm$ | async)?.productsLoading">
+    <div class="container">
+      <div class="section-header">
+        <h2>Öne Çıkan Şapkalar</h2>
+        <p>En popüler ve trend modeller</p>
+      </div>
+      
+      <!-- Loading State -->
+      <div class="loading-container" *ngIf="(vm$ | async)?.productsLoading">
+        <div class="loading-spinner"></div>
+        <p>Şapkalar yükleniyor...</p>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-container" *ngIf="(vm$ | async)?.productsError as error">
+        <div class="error-message">
+          <div class="error-icon">⚠️</div>
+          <h3>Bir Hata Oluştu</h3>
+          <p>{{ error }}</p>
+          <button class="retry-btn" (click)="loadProducts()">
+            <span class="retry-icon">🔄</span>
+            Tekrar Dene
+          </button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid" *ngIf="(vm$ | async)?.products as products; else noProducts">
+        <div class="product-card" *ngFor="let product of products; trackBy: trackByProductId">
+          <div class="product-badge" *ngIf="product.isFeatured">⭐ Öne Çıkan</div>
+          <div class="product-image">
+            <img 
+              [src]="getProductImageUrl(product)" 
+              [alt]="product.name"
+              (error)="$event.target.src = 'assets/images/placeholder.jpg'"
+            >
+            <div class="product-overlay">
+              <div class="product-actions">
+                <button class="action-btn btn-details" [routerLink]="['/products', product.id]" title="Detaylar">
+                  <span>👁️</span>
+                </button>
+                <button class="action-btn btn-cart" (click)="addToCart(product)" title="Sepete Ekle">
+                  <span>🛒</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="product-info">
+            <div class="product-header">
+              <h3 class="product-name">{{ product.name }}</h3>
+              <span class="product-price">{{ product.price | currency:'TRY':'symbol':'1.2-2' }}</span>
+            </div>
+            <p class="product-description">{{ getProductDescription(product) }}</p>
+            <div class="product-meta">
+              <span class="product-category">{{ product.category }}</span>
+              <span class="product-stock" [class]="getProductStockClass(product)">
+                {{ getProductStockText(product) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Products Template -->
+      <ng-template #noProducts>
+        <div class="empty-state">
+          <div class="empty-icon">🧢</div>
+          <h3>Henüz Şapka Yok</h3>
+          <p>Şu anda koleksiyonumuzda şapka bulunmamaktadır. Admin panelinden yeni modeller ekleyebilirsiniz.</p>
+          <button class="btn btn-primary" routerLink="/admin" *ngIf="(vm$ | async)?.currentUser?.role === 'admin'">
+            <span class="btn-icon">➕</span>
+            İlk Şapkayı Ekle
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Compact Features Section -->
+  <div class="features-section">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚚</div>
+          <h3>Hızlı Sevkiyat</h3>
+          <p>Aynı gün kargoya teslim</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>Üstün Destek</h3>
+          <p>WhatsApp hattımızdan ulaşın</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⭐</div>
+          <h3>Yüksek Memnuniyet</h3>
+          <p>%90 müşteri tekrar tercih</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call to Action Section -->
+  <div class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Stil Sahibi Olun</h2>
+        <p>Koleksiyonumuzda sizin tarzınıza uygun şapka mutlaka var!</p>
+        <div class="cta-buttons">
+          <button routerLink="/products" class="btn btn-primary btn-large">
+            <span class="btn-icon">🚀</span>
+            Hemen Alışverişe Başla
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

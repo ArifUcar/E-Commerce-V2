@@ -1,0 +1,163 @@
+<div class="cart-container">
+  <div class="cart-header">
+    <h1>Alışveriş Sepeti</h1>
+    <button class="continue-shopping-btn" (click)="continueShopping()">
+      <i class="fas fa-arrow-left"></i>
+      Alışverişe Devam Et
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="cartLoading$ | async">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Sepet yükleniyor...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="cartError$ | async as error">
+    <div class="error-message">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h3>Hata Oluştu</h3>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="ngOnInit()">Tekrar Dene</button>
+    </div>
+  </div>
+
+  <!-- Cart Content -->
+  <div class="cart-content" *ngIf="cartItems$ | async as cartItems">
+    <!-- Empty Cart State -->
+    <div class="empty-cart" *ngIf="cartItems.length === 0">
+      <div class="empty-cart-icon">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <h2>Sepetiniz Boş</h2>
+      <p>Henüz sepetinize ürün eklemediniz.</p>
+      <button class="start-shopping-btn" (click)="continueShopping()">
+        Alışverişe Başla
+      </button>
+    </div>
+
+    <!-- Cart Items -->
+    <div class="cart-items" *ngIf="cartItems.length > 0">
+      <div class="cart-item" *ngFor="let item of cartItems; trackBy: trackByItemId">
+        <div class="item-image">
+          <img 
+            [src]="item.productImage || 'assets/images/placeholder.jpg'" 
+            [alt]="item.productName"
+            (error)="$event.target.src = 'assets/images/placeholder.jpg'"
+          />
+        </div>
+        
+        <div class="item-details">
+          <h3 class="item-name">{{ item.productName }}</h3>
+          <p class="item-sku">SKU: {{ item.sku }}</p>
+          
+          <div class="item-meta">
+            <span class="stock-status" [class]="getStockStatus(item).class">
+              {{ getStockStatus(item).status }}
+            </span>
+            <span class="item-weight" *ngIf="item.weight">
+              {{ item.weight }}g
+            </span>
+          </div>
+        </div>
+        
+        <div class="item-price">
+          <span class="unit-price">{{ item.unitPrice | currency:'TRY':'symbol':'1.2-2' }}</span>
+          <span class="total-price">{{ getItemTotal(item) | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        
+        <div class="item-quantity">
+          <div class="quantity-controls">
+            <button 
+              class="quantity-btn" 
+              (click)="updateQuantity(item, item.quantity - 1)"
+              [disabled]="item.quantity <= 1 || isItemUpdating(item.id)"
+            >
+              -
+            </button>
+            <input 
+              type="number" 
+              [value]="item.quantity"
+              (change)="updateQuantity(item, +$event.target.value)"
+              min="1" 
+              max="99"
+              class="quantity-input"
+              [disabled]="isItemUpdating(item.id)"
+            />
+            <button 
+              class="quantity-btn" 
+              (click)="updateQuantity(item, item.quantity + 1)"
+              [disabled]="item.quantity >= 99 || isItemUpdating(item.id)"
+            >
+              +
+            </button>
+          </div>
+          
+          <div class="updating-indicator" *ngIf="isItemUpdating(item.id)">
+            <i class="fas fa-spinner fa-spin"></i>
+            Güncelleniyor...
+          </div>
+        </div>
+        
+        <div class="item-actions">
+          <button 
+            class="remove-btn"
+            (click)="removeItem(item.productId)"
+            [disabled]="isItemUpdating(item.id)"
+            title="Ürünü Kaldır"
+          >
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="cart-summary" *ngIf="cartItems.length > 0">
+      <div class="summary-header">
+        <h3>Sipariş Özeti</h3>
+        <button class="clear-cart-btn" (click)="clearCart()">
+          <i class="fas fa-trash"></i>
+          Sepeti Temizle
+        </button>
+      </div>
+      
+      <div class="summary-details" *ngIf="cartSummary$ | async as summary">
+        <div class="summary-row">
+          <span>Ara Toplam:</span>
+          <span>{{ summary.subtotal | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-row" *ngIf="summary.taxAmount > 0">
+          <span>KDV:</span>
+          <span>{{ summary.taxAmount | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-row" *ngIf="summary.shippingAmount > 0">
+          <span>Kargo:</span>
+          <span>{{ summary.shippingAmount | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-row" *ngIf="summary.discountAmount > 0">
+          <span>İndirim:</span>
+          <span class="discount">-{{ summary.discountAmount | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Toplam:</span>
+          <span>{{ summary.totalAmount | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+      
+      <div class="summary-actions">
+        <button class="checkout-btn" (click)="proceedToCheckout()">
+          <i class="fas fa-credit-card"></i>
+          Ödemeye Geç
+        </button>
+        <button class="continue-shopping-btn-secondary" (click)="continueShopping()">
+          <i class="fas fa-shopping-bag"></i>
+          Alışverişe Devam Et
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

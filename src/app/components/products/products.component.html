@@ -1,0 +1,30 @@
+<div class="products-container">
+  <!-- Filters and Sorting Section -->
+  <div class="filters-sorting-section">
+    <!-- Filters Component -->
+    <app-product-filters 
+      (filtersChanged)="onFiltersChanged($event)"
+    ></app-product-filters>
+
+    <!-- Sorting Component -->
+    <app-product-sorting 
+      (sortChanged)="onSortChanged($event)"
+    ></app-product-sorting>
+  </div>
+
+  <!-- Products List Component -->
+  <app-product-list 
+    [products]="getFilteredProducts() | async"
+    [loading]="(vm$ | async)?.productsLoading ?? false"
+    [error]="(vm$ | async)?.productsError ?? null"
+    (addToCart)="addToCart($event)"
+  ></app-product-list>
+
+  <!-- Back to Home Section -->
+  <div class="back-home-section">
+    <button routerLink="/" class="btn btn-secondary btn-large">
+      <span class="btn-icon">🏠</span>
+      Ana Sayfaya Dön
+    </button>
+  </div>
+</div>
